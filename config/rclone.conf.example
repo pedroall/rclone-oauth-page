@@ -1,0 +1,18 @@
+# Exemplo sanitizado de configuração do rclone.
+# Copie para <VOLUME_VERACRYPT>/config/rclone.conf e preencha via `rclone config`.
+# NUNCA versione o arquivo real `rclone.conf` no Git.
+
+[gdrive]
+type = drive
+client_id = SEU_CLIENT_ID_GOOGLE.apps.googleusercontent.com
+client_secret = SEU_CLIENT_SECRET_GOOGLE
+scope = drive.file
+token = {"access_token":"...","token_type":"Bearer","refresh_token":"...","expiry":"..."}
+
+[gdrive_crypt]
+type = crypt
+remote = gdrive:backups_kdbx
+filename_encryption = standard
+directory_name_encryption = true
+password = HASH_OBFUSCADO_PELO_RCLONE
+password2 = SALT_OBFUSCADO_PELO_RCLONE

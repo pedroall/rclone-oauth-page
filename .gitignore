@@ -1,0 +1,49 @@
+# ==============================================================================
+# Arquivos sensíveis — NUNCA versionar no Git
+# ==============================================================================
+*.kdbx
+*.kdbx.lock
+*.kdbx.tmp
+*.keyx
+*.key
+*.hc
+*.tc
+*.vc
+*.pem
+*.p12
+*.pfx
+
+# Configuração real do rclone (com tokens OAuth e senhas do crypt)
+rclone.conf
+config/rclone.conf
+!config/rclone.conf.example
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.*
+*.secret
+*credentials*.json
+*token*.json
+
+# ==============================================================================
+# Python
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# ==============================================================================
+# Sistema Operacional e Editores
+# ==============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
