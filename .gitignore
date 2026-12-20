@@ -16,6 +16,7 @@
 # Configuração real do rclone (com tokens OAuth e senhas do crypt)
 rclone.conf
 config/rclone.conf
+config/lineage.json
 !config/rclone.conf.example
 
 # Variáveis de ambiente e segredos locais

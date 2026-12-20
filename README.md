@@ -32,7 +32,10 @@ Repositório pessoal com:
 - **Windows 11:** detecta automaticamente a raiz do volume a partir da localização do script (`Path(__file__).resolve().parent.parent`), ou pode ser informado via `--mount-point`.
 
 ### Destinos no Google Drive (`gdrive_crypt:`)
-- Histórico versionado: `gdrive_crypt:historico/Senhas_YYYY-MM-DD_HHMMSS.kdbx`
+- Histórico versionado: `gdrive_crypt:historico/Senhas_YYYY-MM-DD_HHMMSS[_<maquina>][__from_<origem>].kdbx`
+  - Sem máquina / linha principal: `Senhas_2026-12-20_012205.kdbx`
+  - Com marca de máquina (`fed`): `Senhas_2026-12-20_012205_fed.kdbx`
+  - Após restaurar uma versão anterior (nova linha do tempo): `Senhas_2026-12-20_020510_ccy__from_2026-12-20_011929.kdbx`
 - Ponteiro mais recente: `gdrive_crypt:latest/Senhas.kdbx`
 
 ---
@@ -56,6 +59,12 @@ No Linux, o script verifica primeiro se `/media/veracrypt1` já está montado. C
 3. Lista os volumes disponíveis e pergunta qual montar interativamente via `veracrypt` (sem o script ler sua senha).
 
 ```bash
+# Configurar marca opcional desta máquina (ex.: fed, ccy, win)
+python3 scripts/backup.py --set-machine fed
+
+# Ver status da máquina, banco local e linha do tempo ativa
+python3 scripts/backup.py --status
+
 # Simulação segura (não envia nem apaga nada)
 python3 scripts/backup.py --dry-run
 
@@ -68,8 +77,11 @@ python3 scripts/backup.py --backup --verify
 # Apenas verificar se latest/Senhas.kdbx na nuvem bate com o local
 python3 scripts/backup.py --verify
 
-# Listar os últimos backups disponíveis em historico/
+# Listar os backups com colunas de máquina e linhas do tempo
 python3 scripts/backup.py --list
+
+# Restaurar uma versão anterior (cria cópia de segurança e inicia nova linha do tempo)
+python3 scripts/backup.py --restore Senhas_2026-12-20_011929_fed.kdbx
 ```
 
 ### Windows 11 (PowerShell)
@@ -114,10 +126,17 @@ python3 scripts/backup.py --prune-days 90
 | `--db PATH` | Caminho do arquivo `.kdbx` local |
 | `--config PATH` | Caminho do `rclone.conf` |
 | `--remote NOME` | Nome do remote crypt (padrão: `gdrive_crypt`) |
-| `--backup` | Combina execução do backup com `--verify`, `--prune-days` ou `--list` |
+| `--set-machine TAG` | Salva a marca desta máquina na config local (ex.: `fed`, `ccy`, `win`) |
+| `--machine TAG` | Sobrescreve a marca da máquina apenas nesta execução |
+| `--clear-machine` | Remove a marca salva desta máquina |
+| `--status` | Mostra máquina configurada, banco local, linha do tempo ativa e prévia do próximo nome |
+| `--backup` | Combina execução do backup com `--verify`, `--prune-days`, `--restore` ou `--list` |
 | `--verify` | Baixa `latest/Senhas.kdbx` em diretório temporário, compara SHA-256 e remove o temporário |
+| `--restore ARQUIVO` | Restaura um backup de `historico/` (salvando cópia de segurança) e marca a nova linha do tempo |
+| `--clear-lineage` | Limpa a marca de linha do tempo no pendrive (volta para a linha `principal`) |
 | `--prune-days N` | Remove backups em `historico/` mais antigos que `N` dias (não toca em `latest/`) |
-| `--list` | Lista os 20 backups mais recentes em `historico/` |
+| `--list` | Lista os backups em `historico/` com máquina, datas e resumo das linhas do tempo |
+| `--limit N` | Limite de backups exibidos no `--list` (padrão: `20`; `0` = todos) |
 | `--dry-run` | Simula operações do `rclone` sem enviar nem apagar arquivos |
 | `--force` | Prossegue mesmo se houver arquivo de lock (`.lock` / `.tmp`) do KeePassXC |
 | `--skip-mount-check` | *(Linux)* Pula a verificação automática de montagem do VeraCrypt |
